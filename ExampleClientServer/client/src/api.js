@@ -35,4 +35,23 @@ export const api = {
 
   // Summary
   getSummary: (date) => request(`/summary?date=${date}`),
+
+  // AI Chat
+  chat: (history, currentDate) =>
+    request('/chat', {
+      method: 'POST',
+      body: JSON.stringify({ history, currentDate }),
+    }),
+
+  // NotebookLM Export
+  exportToNotebookLM: (date, days = 7) => {
+    const url = `${API_BASE}/export?date=${date}&days=${days}`;
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `health-report-${date}.md`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    return Promise.resolve();
+  },
 };

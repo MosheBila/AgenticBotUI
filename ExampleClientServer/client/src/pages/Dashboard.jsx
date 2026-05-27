@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { api } from '../api';
 
 const CALORIE_GOAL = 2000;
@@ -8,10 +9,21 @@ const EXERCISE_GOAL = 30;
 
 function Dashboard({ date }) {
   const [summary, setSummary] = useState(null);
+  const [exportLoading, setExportLoading] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     api.getSummary(date).then(setSummary);
   }, [date]);
+
+  const handleExport = async () => {
+    setExportLoading(true);
+    try {
+      await api.exportToNotebookLM(date, 7);
+    } finally {
+      setExportLoading(false);
+    }
+  };
 
   if (!summary) return <div className="card">...טוען</div>;
 
@@ -22,7 +34,17 @@ function Dashboard({ date }) {
 
   return (
     <div>
-      <h2 style={{ fontSize: 24, fontWeight: 700, marginBottom: 24 }}>סיכום יומי</h2>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 24 }}>
+        <h2 style={{ fontSize: 24, fontWeight: 700 }}>סיכום יומי</h2>
+        <div style={{ display: 'flex', gap: 10 }}>
+          <button className="btn btn-notebooklm" onClick={handleExport} disabled={exportLoading}>
+            {exportLoading ? '⏳ מכין...' : '🎙️ ייצא ל-NotebookLM'}
+          </button>
+          <button className="btn btn-primary" onClick={() => navigate('/chat')}>
+            🤖 שאל AI
+          </button>
+        </div>
+      </div>
 
       <div className="summary-grid">
         <div className="summary-card">
